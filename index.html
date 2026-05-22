@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Láminas Mundial</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Láminas">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --panel-2: #1c232c;
+    --line: #2a3340;
+    --text: #e8edf3;
+    --muted: #8a96a6;
+    --accent: #ffd23f;
+    --accent-2: #4cc9a4;
+    --danger: #ff5d5d;
+    --done: #4cc9a4;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(255,210,63,0.08), transparent 40%),
+      radial-gradient(circle at 90% 100%, rgba(76,201,164,0.08), transparent 40%);
+    min-height: 100vh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  header {
+    padding: 28px 20px 16px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    background: rgba(14,17,22,0.85);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 6vw, 44px);
+    margin: 0 0 6px;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 14px;
+  }
+
+  .progress-wrap {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .progress-bar {
+    height: 10px;
+    background: var(--panel-2);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.4s ease;
+  }
+
+  .progress-text {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-text strong {
+    color: var(--text);
+  }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn:hover { background: var(--panel); border-color: var(--accent); }
+  .btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 14px 60px;
+  }
+
+  .country {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .country-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .country-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1.5px;
+    margin: 0;
+  }
+
+  .country-count {
+    font-size: 13px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .country-count .done {
+    color: var(--done);
+    font-weight: 600;
+  }
+
+  .stickers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px 18px;
+  }
+
+  .sticker {
+    min-width: 46px;
+    height: 46px;
+    padding: 0 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s ease;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sticker:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .sticker.got {
+    background: rgba(76,201,164,0.15);
+    border-color: var(--done);
+    color: var(--done);
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    opacity: 0.75;
+  }
+
+  .country.complete .country-name { color: var(--done); }
+  .country.complete .country-header { background: rgba(76,201,164,0.08); }
+
+  .quicknav {
+    max-width: 900px;
+    margin: 16px auto 0;
+    padding: 0 14px;
+    position: relative;
+  }
+
+  .quicknav-input {
+    width: 100%;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    padding: 12px 40px 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .quicknav-input::placeholder { color: var(--muted); }
+  .quicknav-input:focus { border-color: var(--accent); }
+
+  .quicknav-clear {
+    position: absolute;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+    display: none;
+  }
+
+  .quicknav-clear.visible { display: block; }
+  .quicknav-clear:hover { color: var(--text); }
+
+  .quicknav-suggestions {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 14px;
+    right: 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    max-height: 280px;
+    overflow-y: auto;
+    z-index: 40;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  .quicknav-suggestions.visible { display: block; }
+
+  .quicknav-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+
+  .quicknav-item:last-child { border-bottom: none; }
+  .quicknav-item:hover,
+  .quicknav-item.active {
+    background: var(--panel-2);
+  }
+
+  .quicknav-item .badge {
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quicknav-item.complete { color: var(--done); }
+  .quicknav-item.complete .badge { color: var(--done); }
+
+  .quicknav-empty {
+    padding: 14px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  mark {
+    background: rgba(255,210,63,0.3);
+    color: var(--accent);
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  /* offset para anclas con header sticky */
+  .country { scroll-margin-top: 200px; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 480px) {
+    .sticker { min-width: 42px; height: 42px; font-size: 15px; }
+    .stickers { padding: 12px; gap: 6px; }
+    .country-header { padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Láminas Faltantes · Mundial</h1>
+  <p class="subtitle">Tocá una lámina para marcarla como conseguida</p>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text"><strong id="gotCount">0</strong> de <strong id="totalCount">0</strong> conseguidas · <span id="remainingCount">0</span> faltantes</div>
+    <div class="controls">
+      <button class="btn" id="exportBtn">Exportar pendientes</button>
+      <button class="btn danger" id="resetBtn">Reiniciar</button>
+    </div>
+  </div>
+</header>
+
+<nav class="quicknav" id="quicknav">
+  <input
+    type="text"
+    class="quicknav-input"
+    id="quicknavInput"
+    placeholder="Buscar país…"
+    autocomplete="off"
+    spellcheck="false"
+  />
+  <button class="quicknav-clear" id="quicknavClear" aria-label="Limpiar">✕</button>
+  <div class="quicknav-suggestions" id="quicknavSuggestions"></div>
+</nav>
+
+<main id="app"></main>
+
+<footer>Tus marcas se guardan automáticamente en este dispositivo.</footer>
+
+<script>
+  const data = {
+    "México":            [1, 4, 6, 8, 12, 15, 16, 17, 20],
+    "Sudáfrica":         [1, 6, 9, 10, 13, 14, 15, 18],
+    "Corea":             [2, 4, 6, 10, 15, 16, 19, 20],
+    "República Checa":   [1],
+    "Canadá":            [1, 3, 5, 9, 14, 16, 17, 19, 20],
+    "Bosnia":            [5, 8, 9, 10, 12, 13, 14, 15, 20],
+    "Qatar":             [1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 15, 17, 19],
+    "Suiza":             [2, 5, 6, 8, 11, 12, 13, 15, 16, 17, 20],
+    "Brasil":            [2, 3, 6, 7, 8, 10, 11, 14, 16, 20],
+    "Marruecos":         [4, 6, 7, 8, 10, 11, 12, 17],
+    "Haití":             [1, 2, 3, 5, 7, 8, 10, 15, 16, 17, 20],
+    "Escocia":           [4, 5, 6, 8, 10, 12, 15, 17],
+    "Estados Unidos":    [1, 2, 6, 8, 10],
+    "Paraguay":          [1, 5, 9, 12, 17],
+    "Australia":         [8, 11, 17],
+    "Turquía":           [5],
+    "Alemania":          [1, 2, 4, 5, 6, 8, 10, 15, 16, 17, 18, 19, 20],
+    "Curazao":           [1, 4, 7, 8, 11, 13, 16, 20],
+    "Costa de Marfil":   [2, 8, 9, 10, 11, 12, 15, 17, 19, 20],
+    "Ecuador":           [1, 2, 7, 8, 10, 11, 12, 17],
+    "Holanda":           [2, 6, 9, 11, 16, 17, 19],
+    "Japón":             [3, 4, 5, 7, 8, 9, 11, 12, 13, 15, 17, 19, 20],
+    "Suecia":            [1, 6, 8, 9, 11, 12, 13, 14, 16, 20],
+    "Túnez":             [1, 2, 3, 4, 5, 6, 9, 19],
+    "Bélgica":           [1, 6, 8, 12, 14, 17],
+    "Egipto":            [1, 2, 4, 6, 7, 11, 16, 20],
+    "Irán":              [1, 2, 4, 7, 8, 9, 11, 17, 18],
+    "Nueva Zelanda":     [3, 6, 7, 10, 11, 16, 19],
+    "España":            [1, 3, 6, 7, 9, 11, 14, 15, 18],
+    "Cabo Verde":        [1, 4, 5, 7, 8, 11, 12, 16, 17, 20],
+    "Arabia":            [1, 4, 5, 6, 8, 9, 12],
+    "Uruguay":           [1, 8, 19],
+    "Francia":           [1, 2, 3, 4, 7, 8, 11, 12, 15, 16, 17, 19, 20],
+    "Senegal":           [2, 3, 6, 7, 10, 11, 16, 17, 18, 20],
+    "Irak":              [4, 8, 10, 12, 15],
+    "Noruega":           [2, 4, 6, 8, 10, 12, 13, 15, 17],
+    "Argentina":         [1, 3, 5, 8, 9, 11, 12, 14, 16, 17, 18, 20],
+    "Argelia":           [4, 5, 6, 7, 8, 10, 11, 12, 14, 15, 16, 18, 20],
+    "Austria":           [2, 7, 8, 9, 12],
+    "Jordania":          [1, 2, 3, 7, 8, 11, 12, 15, 16, 17, 19, 20],
+    "Portugal":          [2, 6, 8, 9, 10, 12, 14, 15, 17, 18, 19, 20],
+    "Congo":             [2, 5, 7, 10, 16, 19, 20],
+    "Uzbekistán":        [4, 5, 8, 9, 12, 13, 14],
+    "Colombia":          [1, 2, 5, 6, 9, 10, 14, 15, 18, 19, 20],
+    "Inglaterra":        [5, 6, 9, 13, 14, 18, 19],
+    "Croacia":           [2, 4, 6, 8, 10, 12, 13, 15],
+    "Ghana":             [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 17, 19],
+    "Panamá":            [13, 16]
+  };
+
+  const STORAGE_KEY = 'laminas-mundial-got';
+  let got = loadGot();
+
+  function loadGot() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch { return {}; }
+  }
+
+  function saveGot() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(got)); } catch {}
+  }
+
+  function keyOf(country, num) { return country + '#' + num; }
+
+  function slugify(str) {
+    return str.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  }
+
+  function normalize(str) {
+    return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function highlight(name, query) {
+    if (!query) return name;
+    const normName = normalize(name);
+    const normQuery = normalize(query);
+    const idx = normName.indexOf(normQuery);
+    if (idx === -1) return name;
+    return name.slice(0, idx) +
+      '<mark>' + name.slice(idx, idx + query.length) + '</mark>' +
+      name.slice(idx + query.length);
+  }
+
+  let activeIndex = -1;
+  let currentMatches = [];
+
+  function renderSuggestions(query) {
+    const box = document.getElementById('quicknavSuggestions');
+    const countries = Object.keys(data);
+    const normQuery = normalize(query.trim());
+
+    currentMatches = normQuery
+      ? countries.filter(c => normalize(c).includes(normQuery))
+      : countries;
+
+    if (currentMatches.length === 0) {
+      box.innerHTML = '<div class="quicknav-empty">Sin coincidencias</div>';
+      box.classList.add('visible');
+      return;
+    }
+
+    box.innerHTML = '';
+    currentMatches.forEach((country, i) => {
+      const nums = data[country];
+      const countryGot = nums.filter(n => got[keyOf(country, n)]).length;
+      const isComplete = countryGot === nums.length;
+      const item = document.createElement('div');
+      item.className = 'quicknav-item' + (isComplete ? ' complete' : '') + (i === activeIndex ? ' active' : '');
+      item.innerHTML = `<span>${highlight(country, query.trim())}</span><span class="badge">${countryGot}/${nums.length}</span>`;
+      item.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        goToCountry(country);
+      });
+      box.appendChild(item);
+    });
+    box.classList.add('visible');
+  }
+
+  function goToCountry(country) {
+    const input = document.getElementById('quicknavInput');
+    const box = document.getElementById('quicknavSuggestions');
+    const clear = document.getElementById('quicknavClear');
+    input.value = '';
+    clear.classList.remove('visible');
+    box.classList.remove('visible');
+    activeIndex = -1;
+    input.blur();
+    const target = document.getElementById('country-' + slugify(country));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function render() {
+    const app = document.getElementById('app');
+    app.innerHTML = '';
+    let total = 0, doneTotal = 0;
+
+    for (const country of Object.keys(data)) {
+      const nums = data[country];
+      total += nums.length;
+      const countryGot = nums.filter(n => got[keyOf(country, n)]).length;
+      doneTotal += countryGot;
+      const isComplete = countryGot === nums.length;
+
+      const section = document.createElement('section');
+      section.className = 'country' + (isComplete ? ' complete' : '');
+      section.id = 'country-' + slugify(country);
+
+      const header = document.createElement('div');
+      header.className = 'country-header';
+      header.innerHTML = `
+        <h2 class="country-name">${country}</h2>
+        <span class="country-count"><span class="done">${countryGot}</span> / ${nums.length}</span>
+      `;
+      section.appendChild(header);
+
+      const stickers = document.createElement('div');
+      stickers.className = 'stickers';
+      nums.forEach(n => {
+        const s = document.createElement('div');
+        s.className = 'sticker' + (got[keyOf(country, n)] ? ' got' : '');
+        s.textContent = n;
+        s.addEventListener('click', () => {
+          const k = keyOf(country, n);
+          if (got[k]) delete got[k]; else got[k] = true;
+          saveGot();
+          render();
+        });
+        stickers.appendChild(s);
+      });
+      section.appendChild(stickers);
+      app.appendChild(section);
+    }
+
+    document.getElementById('gotCount').textContent = doneTotal;
+    document.getElementById('totalCount').textContent = total;
+    document.getElementById('remainingCount').textContent = total - doneTotal;
+    document.getElementById('progressFill').style.width = (total ? (doneTotal / total) * 100 : 0) + '%';
+  }
+
+  // --- Buscador de países ---
+  const navInput = document.getElementById('quicknavInput');
+  const navClear = document.getElementById('quicknavClear');
+  const navBox = document.getElementById('quicknavSuggestions');
+
+  navInput.addEventListener('input', () => {
+    activeIndex = -1;
+    navClear.classList.toggle('visible', navInput.value.length > 0);
+    renderSuggestions(navInput.value);
+  });
+
+  navInput.addEventListener('focus', () => {
+    renderSuggestions(navInput.value);
+  });
+
+  navInput.addEventListener('blur', () => {
+    // pequeño delay para permitir click en sugerencia
+    setTimeout(() => navBox.classList.remove('visible'), 150);
+  });
+
+  navInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeIndex = Math.min(activeIndex + 1, currentMatches.length - 1);
+      renderSuggestions(navInput.value);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeIndex = Math.max(activeIndex - 1, 0);
+      renderSuggestions(navInput.value);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const pick = activeIndex >= 0 ? currentMatches[activeIndex] : currentMatches[0];
+      if (pick) goToCountry(pick);
+    } else if (e.key === 'Escape') {
+      navInput.value = '';
+      navClear.classList.remove('visible');
+      navBox.classList.remove('visible');
+      navInput.blur();
+    }
+  });
+
+  navClear.addEventListener('click', () => {
+    navInput.value = '';
+    navClear.classList.remove('visible');
+    navInput.focus();
+    renderSuggestions('');
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (confirm('¿Reiniciar todas las marcas?')) {
+      got = {};
+      saveGot();
+      render();
+    }
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const lines = ['Láminas que aún me faltan:', ''];
+    for (const country of Object.keys(data)) {
+      const pendientes = data[country].filter(n => !got[keyOf(country, n)]);
+      if (pendientes.length > 0) {
+        lines.push(country + ': ' + pendientes.join(', '));
+      }
+    }
+    const text = lines.join('\n');
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Copiado al portapapeles ✓');
+      }).catch(() => prompt('Copiá el texto:', text));
+    } else {
+      prompt('Copiá el texto:', text);
+    }
+  });
+
+  render();
+
+  // Service Worker para funcionamiento offline (PWA)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+
+</body>
+</html>
